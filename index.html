@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Something Special is Coming Soon</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --rose:   #c9184a;
+    --blush:  #ff6b8a;
+    --gold:   #d4a843;
+    --cream:  #fdf6ec;
+    --deep:   #1a0a0f;
+    --dark:   #2d1018;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--deep);
+    font-family: 'Montserrat', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: default;
+  }
+
+  /* ── PETAL CANVAS ── */
+  #petal-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+
+  /* ── VIGNETTE ── */
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background: radial-gradient(ellipse at center,
+      transparent 30%, rgba(10,0,5,0.65) 100%);
+  }
+
+  /* ── LANDING SCREEN ── */
+  #landing {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100vh;
+    text-align: center;
+    padding: 2rem;
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+
+  #landing.hide {
+    opacity: 0;
+    transform: scale(0.93);
+    pointer-events: none;
+  }
+
+  .tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1rem, 3vw, 1.35rem);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.8rem;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.3s forwards;
+  }
+
+  .main-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(2.8rem, 8vw, 6.5rem);
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 2.8rem;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.6s forwards;
+  }
+
+  .main-heading em {
+    color: var(--blush);
+    font-style: italic;
+  }
+
+  .heart-divider {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.9s forwards;
+  }
+
+  .heart-divider span { color: var(--rose); font-size: 1.3rem; }
+  .heart-divider::before, .heart-divider::after {
+    content: '';
+    width: clamp(40px, 10vw, 120px); height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .heart-divider::after { background: linear-gradient(270deg, transparent, var(--gold)); }
+
+  .cta-btn {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    color: var(--deep);
+    background: linear-gradient(135deg, var(--gold), #e8c060, var(--gold));
+    border: none;
+    padding: 1.1rem 3.5rem;
+    border-radius: 60px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 1.2s 1.2s forwards;
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 0 28px rgba(212,168,67,0.35);
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+  }
+
+  .cta-btn:hover { transform: scale(1.05); box-shadow: 0 0 45px rgba(212,168,67,0.55); }
+  .cta-btn:hover::before { transform: translateX(100%); }
+  .cta-btn:active { transform: scale(0.98); }
+
+  /* ── COUNTDOWN SCREEN ── */
+  #countdown-screen {
+    position: fixed; inset: 0; z-index: 20;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.9s ease;
+  }
+
+  #countdown-screen.show { opacity: 1; pointer-events: all; }
+
+  .subtitle {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: clamp(0.65rem, 2vw, 0.85rem);
+    color: var(--gold);
+    margin-bottom: 1rem;
+    animation: fadeUp 1s 0.3s both;
+  }
+
+  .bday-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 0.4rem;
+    animation: fadeUp 1s 0.55s both;
+  }
+
+  .bday-heading strong {
+    display: block;
+    font-weight: 600;
+    color: var(--blush);
+    font-size: 1.15em;
+  }
+
+  .date-badge {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 3.5rem;
+    animation: fadeUp 1s 0.75s both;
+  }
+
+  /* Countdown grid */
+  .countdown-wrap {
+    display: flex;
+    gap: clamp(1rem, 4vw, 3rem);
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 1s both;
+    margin-bottom: 2.5rem;
+  }
+
+  .cd-block {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative;
+  }
+
+  .cd-glass {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(212, 168, 67, 0.25);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    width: clamp(80px, 18vw, 130px);
+    height: clamp(80px, 18vw, 130px);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(201,24,74,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  .cd-glass::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07), transparent);
+  }
+
+  .cd-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    color: var(--cream);
+    line-height: 1;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .cd-num.pop { transform: scale(1.3); color: var(--blush); }
+
+  .cd-label {
+    margin-top: 0.7rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 200;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-size: clamp(0.55rem, 1.5vw, 0.68rem);
+    color: rgba(212, 168, 67, 0.75);
+  }
+
+  .cd-sep {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: rgba(201, 24, 74, 0.55);
+    line-height: 1;
+    align-self: flex-end;
+    margin-bottom: 2rem;
+  }
+
+  .love-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    color: rgba(253, 246, 236, 0.5);
+    letter-spacing: 0.05em;
+    animation: fadeUp 1s 1.3s both;
+  }
+
+  /* ── CONFETTI CANVAS ── */
+  #confetti-canvas {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+  }
+
+  /* ── FLOATING HEARTS ── */
+  .float-heart {
+    position: fixed;
+    pointer-events: none;
+    z-index: 14;
+    animation: floatHeart linear forwards;
+    font-size: 1.2rem;
+    opacity: 0;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes floatHeart {
+    0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+    15%  { opacity: 1; }
+    85%  { opacity: 0.7; }
+    100% { opacity: 0; transform: translateY(-90vh) scale(1.1); }
+  }
+
+  /* pulse glow on cta */
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 28px rgba(212,168,67,0.35); }
+    50%       { box-shadow: 0 0 55px rgba(212,168,67,0.65); }
+  }
+  .cta-btn { animation: fadeUp 1.2s 1.2s forwards, glowPulse 2.5s 2.5s infinite; }
+</style>
+</head>
+<body>
+
+<canvas id="petal-canvas"></canvas>
+<div class="vignette"></div>
+<canvas id="confetti-canvas"></canvas>
+
+<!-- ── LANDING ── -->
+<section id="landing">
+  <p class="tagline">For the love of my life</p>
+  <h1 class="main-heading">Something <em>Special</em><br>is Coming Soon</h1>
+  <div class="heart-divider"><span>♥</span></div>
+  <button class="cta-btn" onclick="revealCountdown()">Know What ✦</button>
+</section>
+
+<!-- ── COUNTDOWN ── -->
+<section id="countdown-screen">
+  <p class="subtitle">Counting every heartbeat until</p>
+  <h2 class="bday-heading">My Baby's<strong>Birthday!</strong></h2>
+  <p class="date-badge">4th May 2026 &nbsp;✦&nbsp; The Most Beautiful Day</p>
+
+  <div class="countdown-wrap">
+    <div class="cd-block">
+      <div class="cd-glass"><span class="cd-num" id="cd-days">00</span></div>
+      <span class="cd-label">Days</span>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-block">
+      <div class="cd-glass"><span class="cd-num" id="cd-hours">00</span></div>
+      <span class="cd-label">Hours</span>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-block">
+      <div class="cd-glass"><span class="cd-num" id="cd-mins">00</span></div>
+      <span class="cd-label">Minutes</span>
+    </div>
+    <div class="cd-sep">:</div>
+    <div class="cd-block">
+      <div class="cd-glass"><span class="cd-num" id="cd-secs">00</span></div>
+      <span class="cd-label">Seconds</span>
+    </div>
+  </div>
+  <p class="love-note">Every second brings me closer to celebrating you ♥</p>
+</section>
+
+<script>
+/* ═══════════════════════════════
+   ROSE PETAL BACKGROUND
+═══════════════════════════════ */
+const petalCanvas = document.getElementById('petal-canvas');
+const pctx = petalCanvas.getContext('2d');
+let petals = [];
+
+function resizePetal() {
+  petalCanvas.width  = window.innerWidth;
+  petalCanvas.height = window.innerHeight;
+}
+resizePetal();
+window.addEventListener('resize', resizePetal);
+
+function createPetal() {
+  return {
+    x: Math.random() * petalCanvas.width,
+    y: -20,
+    size: 6 + Math.random() * 10,
+    speedY: 0.6 + Math.random() * 0.8,
+    speedX: (Math.random() - 0.5) * 0.6,
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.04,
+    alpha: 0.4 + Math.random() * 0.4,
+    hue: 340 + Math.random() * 20,
+  };
+}
+
+for (let i = 0; i < 35; i++) {
+  petals.push({ ...createPetal(), y: Math.random() * petalCanvas.height });
+}
+
+function drawPetal(p) {
+  pctx.save();
+  pctx.translate(p.x, p.y);
+  pctx.rotate(p.rotation);
+  pctx.globalAlpha = p.alpha;
+  pctx.beginPath();
+  pctx.ellipse(0, 0, p.size * 0.55, p.size, 0, 0, Math.PI * 2);
+  pctx.fillStyle = `hsl(${p.hue}, 60%, 58%)`;
+  pctx.fill();
+  pctx.restore();
+}
+
+function animatePetals() {
+  pctx.clearRect(0, 0, petalCanvas.width, petalCanvas.height);
+  if (Math.random() < 0.04) petals.push(createPetal());
+  petals = petals.filter(p => p.y < petalCanvas.height + 30);
+  petals.forEach(p => {
+    p.y += p.speedY;
+    p.x += p.speedX + Math.sin(p.y * 0.015) * 0.35;
+    p.rotation += p.rotSpeed;
+    drawPetal(p);
+  });
+  requestAnimationFrame(animatePetals);
+}
+animatePetals();
+
+
+/* ═══════════════════════════════
+   CONFETTI / CRACKER BURST
+═══════════════════════════════ */
+const confCanvas = document.getElementById('confetti-canvas');
+const cctx = confCanvas.getContext('2d');
+let particles = [];
+let confettiActive = false;
+
+function resizeConf() {
+  confCanvas.width  = window.innerWidth;
+  confCanvas.height = window.innerHeight;
+}
+resizeConf();
+window.addEventListener('resize', resizeConf);
+
+const CONFETTI_COLORS = [
+  '#ff6b8a','#ff9eb5','#d4a843','#ffdf80',
+  '#c9184a','#ffffff','#ff4d6d','#ffd166',
+  '#e8c060','#ff8fab','#a0c4ff','#b9fbc0'
+];
+
+function burst(x, y, count = 80) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 4 + Math.random() * 14;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 4,
+      size: 5 + Math.random() * 8,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      rotation: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.25,
+      life: 1,
+      decay: 0.012 + Math.random() * 0.008,
+      type: Math.random() < 0.5 ? 'rect' : 'circle',
+      w: 4 + Math.random() * 8,
+      h: 6 + Math.random() * 12,
+    });
+  }
+}
+
+function launchCrackers() {
+  confettiActive = true;
+  const W = confCanvas.width, H = confCanvas.height;
+  const origins = [
+    [W * 0.15, H * 0.5],[W * 0.85, H * 0.5],
+    [W * 0.5,  H * 0.6],[W * 0.3,  H * 0.55],[W * 0.7, H * 0.55],
+  ];
+  let wave = 0;
+  const launchWave = () => {
+    origins.forEach(([x, y]) => burst(x, y, 90));
+    wave++;
+    if (wave < 3) setTimeout(launchWave, 400);
+  };
+  launchWave();
+
+  // floating hearts
+  for (let i = 0; i < 22; i++) {
+    setTimeout(() => spawnHeart(), i * 160);
+  }
+}
+
+function spawnHeart() {
+  const el = document.createElement('div');
+  el.className = 'float-heart';
+  el.textContent = ['♥','❤','💕','✦','★'][Math.floor(Math.random() * 5)];
+  el.style.left = (10 + Math.random() * 80) + 'vw';
+  el.style.bottom = '-40px';
+  el.style.fontSize = (0.9 + Math.random() * 1.4) + 'rem';
+  el.style.color = CONFETTI_COLORS[Math.floor(Math.random() * 6)];
+  el.style.animationDuration = (3.5 + Math.random() * 3) + 's';
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+function animateConfetti() {
+  if (confettiActive) {
+    cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => {
+      p.x  += p.vx;
+      p.y  += p.vy;
+      p.vy += 0.28; // gravity
+      p.vx *= 0.985;
+      p.rotation += p.rotV;
+      p.life -= p.decay;
+      cctx.save();
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rotation);
+      cctx.globalAlpha = Math.max(p.life, 0);
+      cctx.fillStyle = p.color;
+      if (p.type === 'rect') {
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      } else {
+        cctx.beginPath();
+        cctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        cctx.fill();
+      }
+      cctx.restore();
+    });
+    if (particles.length === 0) {
+      confettiActive = false;
+      cctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+    }
+  }
+  requestAnimationFrame(animateConfetti);
+}
+animateConfetti();
+
+
+/* ═══════════════════════════════
+   REVEAL LOGIC
+═══════════════════════════════ */
+function revealCountdown() {
+  document.getElementById('landing').classList.add('hide');
+  launchCrackers();
+  setTimeout(() => {
+    document.getElementById('countdown-screen').classList.add('show');
+    startCountdown();
+  }, 700);
+}
+
+
+/* ═══════════════════════════════
+   COUNTDOWN TIMER
+═══════════════════════════════ */
+const TARGET = new Date('2026-05-04T00:00:00').getTime();
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function pop(id) {
+  const el = document.getElementById(id);
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+  setTimeout(() => el.classList.remove('pop'), 400);
+}
+
+function startCountdown() {
+  const tick = () => {
+    const now  = Date.now();
+    const diff = TARGET - now;
+
+    if (diff <= 0) {
+      ['cd-days','cd-hours','cd-mins','cd-secs'].forEach(id => {
+        document.getElementById(id).textContent = '00';
+      });
+      document.querySelector('.love-note').textContent = '🎉 Happy Birthday, My Love! 🎉';
+      return;
+    }
+
+    const days  = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins  = Math.floor((diff % 3600000)  / 60000);
+    const secs  = Math.floor((diff % 60000)    / 1000);
+
+    const prev = {
+      d: document.getElementById('cd-days').textContent,
+      h: document.getElementById('cd-hours').textContent,
+      m: document.getElementById('cd-mins').textContent,
+      s: document.getElementById('cd-secs').textContent,
+    };
+
+    const nd = pad(days), nh = pad(hours), nm = pad(mins), ns = pad(secs);
+    if (prev.d !== nd) { document.getElementById('cd-days').textContent  = nd; pop('cd-days'); }
+    if (prev.h !== nh) { document.getElementById('cd-hours').textContent = nh; pop('cd-hours'); }
+    if (prev.m !== nm) { document.getElementById('cd-mins').textContent  = nm; pop('cd-mins'); }
+    if (prev.s !== ns) { document.getElementById('cd-secs').textContent  = ns; pop('cd-secs'); }
+  };
+
+  tick();
+  setInterval(tick, 1000);
+}
+</script>
+</body>
+</html>
